@@ -48,3 +48,16 @@ def test_get_error_html_escapes(show_error_as):
     assert '<script>' not in html
     assert '<img' not in html
     assert '&lt;script&gt;alert(1)&lt;/script&gt;' in html
+
+
+@pytest.mark.parametrize("certname", [
+    "foo(",
+    "(a*)*b",
+])
+def test_get_friendly_error_certname_is_not_a_regex(certname):
+    raw_message = f"Could not find class ::foo for {certname} in site.pp on node {certname}"
+    assert get_friendly_error("Puppet", raw_message, certname) == \
+        "Could not find class ::foo in site.pp"
+
+    raw_message = "Failed on node " + "a" * 40 + "!"
+    assert get_friendly_error("Puppet", raw_message, certname) == raw_message
