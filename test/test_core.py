@@ -1,8 +1,9 @@
 from textwrap import dedent
 
 import pytest
+from werkzeug.middleware.proxy_fix import ProxyFix
 
-from puppetboard.core import get_friendly_error, get_error_html
+from puppetboard.core import get_app, get_friendly_error, get_error_html
 
 
 @pytest.mark.parametrize("raw_message,friendly_message", [
@@ -48,3 +49,14 @@ def test_get_error_html_escapes(show_error_as):
     assert '<script>' not in html
     assert '<img' not in html
     assert '&lt;script&gt;alert(1)&lt;/script&gt;' in html
+
+
+def test_proxy_fix_trusts_only_forwarded_proto():
+    proxy_fix = get_app().wsgi_app
+
+    assert isinstance(proxy_fix, ProxyFix)
+    assert proxy_fix.x_proto == 1
+    assert proxy_fix.x_for == 0
+    assert proxy_fix.x_host == 0
+    assert proxy_fix.x_port == 0
+    assert proxy_fix.x_prefix == 0
