@@ -7,14 +7,52 @@ on:
       - master
 
 jobs:
+  python-versions:
+    runs-on: ubuntu-26.04
+    outputs:
+      matrix: ${{ steps.versions.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install dependencies
+        run: |
+          sudo apt install python3-poetry
+      - name: Find stable Python versions supported by pyproject.toml
+        id: versions
+        shell: python3 {0}
+        run: |
+          import json, os, platform, tomllib, urllib.request
+          from poetry.core.constraints.version import Version, parse_constraint
+
+          with open('pyproject.toml', 'rb') as f:
+              supported = parse_constraint(tomllib.load(f)['tool']['poetry']['dependencies']['python'])
+          os_version = platform.freedesktop_os_release()['VERSION_ID']
+
+          url = 'https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json'
+          with urllib.request.urlopen(url) as r:
+              manifest = json.load(r)
+
+          versions = set()
+          for release in manifest:
+              version = Version.parse(release['version'])
+              if release['stable'] and supported.allows(version) and any(
+                      f['platform'] == 'linux' and f['arch'] == 'x64' and f['platform_version'] == os_version
+                      for f in release['files']):
+                  versions.add((version.major, version.minor))
+
+          matrix = json.dumps([f'{major}.{minor}' for major, minor in sorted(versions)])
+          print(matrix)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f'matrix={matrix}\n')
+
   test:
+    needs: python-versions
 
     runs-on: ubuntu-26.04
 
     strategy:
       max-parallel: 6
       matrix:
-        python-version: [3.12, 3.13, 3.14]
+        python-version: ${{ fromJSON(needs.python-versions.outputs.matrix) }}
 
     steps:
       - uses: actions/checkout@v7
