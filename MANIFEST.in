@@ -3,4 +3,3 @@ include CHANGELOG.md
 include LICENSE
 recursive-include puppetboard/static *
 recursive-include puppetboard/templates *
-include requirements*.txt

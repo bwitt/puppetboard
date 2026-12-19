@@ -6,6 +6,7 @@ build
 dist
 puppetboard.egg-info
 venv
+.venv
 
 # git-related files
 .git

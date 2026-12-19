@@ -1,3 +1,0 @@
--r requirements.txt
-gunicorn==27.0.1
-python-memcached==1.62

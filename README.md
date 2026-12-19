@@ -342,34 +342,25 @@ and is built with the help of the [Flask](https://flask.palletsprojects.com) mic
 The recommended way to hack on Puppetboard is to:
 
 1. fork/clone the Github repository;
-2. create a work virtualenv;
+2. install dependencies.
 
     ```bash
-    $ python -m venv venv
-    $ . venv/bin/activate # run `deactivate` to exit the virtualenv
-    ```
-
-3. install requirements.
-
-    ```bash
-    $ pip install --upgrade wheel setuptools
-    $ pip install -e .
-    $ pip install --upgrade -r requirements-test.txt
-    $ mypy --install-types --non-interactive puppetboard/ test/
+    $ poetry install --with test
+    $ poetry run mypy --install-types --non-interactive puppetboard/ test/
     ```
 
 You can then run the tests with:
 
 ```bash
-pytest --cov=. --cov-report=xml --strict-markers --mypy puppetboard test
-pylint --errors-only puppetboard test
+poetry run pytest --cov=. --cov-report=xml --strict-markers --mypy puppetboard test
+poetry run pylint --errors-only puppetboard test
 ```
 
 And you can run the app by executing:
 
 ```bash
 $ export PUPPETBOARD_SETTINGS=$PWD/settings.py # See bellow
-$ flask run
+$ poetry run flask run
 ```
 
 You can specify listening host and port with environment variables or command line otions:
@@ -378,13 +369,13 @@ You can specify listening host and port with environment variables or command li
 $ export FLASK_RUN_HOST=0.0.0.0
 $ export FLASK_RUN_PORT=8000
 
-$ flask run
+$ poetry run flask run
 ```
 
 or
 
 ```bash
-$ flask run --host '0.0.0.0' --port '8000'
+$ poetry run flask run --host '0.0.0.0' --port '8000'
 ```
 
 Use `PUPPETBOARD_SETTINGS` to change the different settings or patch `default_settings.py` directly.
