@@ -8,7 +8,7 @@ on:
 
 jobs:
   acceptance:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
       - name: Set up Python
@@ -17,12 +17,14 @@ jobs:
           python-version: 3.13
       - name: Install dependencies
         run: |
-          pip install -r requirements-test.txt -r acceptance/requirements.txt
-          playwright install --with-deps chromium
+          sudo apt install python3-poetry
+          poetry install --with=test
+          poetry run pip install -r acceptance/requirements.txt
+          poetry run playwright install --with-deps chromium
       - name: Start PuppetDB and Puppetboard
         run: docker compose -f acceptance/docker-compose.yml up --build --detach --wait --wait-timeout 600
       - name: Test
-        run: pytest -v acceptance
+        run: poetry run pytest -v acceptance
       - name: Show logs
         if: always()
         run: docker compose -f acceptance/docker-compose.yml logs
